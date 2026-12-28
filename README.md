@@ -1,549 +1,240 @@
 # CareerForge
 
-### API-Driven Talent Pipeline & Workflow Automation Platform
+> A job-search workspace for finding relevant roles, understanding fit, and managing applications.
 
-**Full-Stack SaaS Application · Multi-Source API Ingestion · Weighted Rule Engine · Kanban Orchestration**
+![Next.js](https://img.shields.io/badge/Next.js-16-000000?logo=next.js)
+![TypeScript](https://img.shields.io/badge/TypeScript-5-3178C6?logo=typescript&logoColor=white)
+![Prisma](https://img.shields.io/badge/Prisma-6-2D3748?logo=prisma)
+![SQLite](https://img.shields.io/badge/SQLite-Database-003B57?logo=sqlite)
+![License](https://img.shields.io/badge/License-MIT-2E7D32)
 
-\<p align="center">
-&#x20; \<img src="[https://img.shields.io/badge/Next.js-16-black?style=for-the-badge&logo=next.js](https://img.shields.io/badge/Next.js-16-black?style=for-the-badge\&logo=next.js)" alt="Next.js 16" />
-&#x20; \<img src="[https://img.shields.io/badge/TypeScript-5-3178C6?style=for-the-badge&logo=typescript&logoColor=white](https://img.shields.io/badge/TypeScript-5-3178C6?style=for-the-badge\&logo=typescript\&logoColor=white)" alt="TypeScript 5" />
-&#x20; \<img src="[https://img.shields.io/badge/Prisma-ORM-2D3748?style=for-the-badge&logo=prisma&logoColor=white](https://img.shields.io/badge/Prisma-ORM-2D3748?style=for-the-badge\&logo=prisma\&logoColor=white)" alt="Prisma ORM" />
-&#x20; \<img src="[https://img.shields.io/badge/SQLite-Database-003B57?style=for-the-badge&logo=sqlite&logoColor=white](https://img.shields.io/badge/SQLite-Database-003B57?style=for-the-badge\&logo=sqlite\&logoColor=white)" alt="SQLite" />
-&#x20; \<img src="[https://img.shields.io/badge/Tailwind_CSS-4-38B2AC?style=for-the-badge&logo=tailwind-css&logoColor=white](https://img.shields.io/badge/Tailwind_CSS-4-38B2AC?style=for-the-badge\&logo=tailwind-css\&logoColor=white)" alt="Tailwind CSS 4" />
-&#x20; \<img src="[https://img.shields.io/badge/shadcn%2Fui-Components-000000?style=for-the-badge](https://img.shields.io/badge/shadcn%2Fui-Components-000000?style=for-the-badge)" alt="shadcn/ui" />
-&#x20; \<img src="[https://img.shields.io/badge/License-MIT-green?style=for-the-badge](https://img.shields.io/badge/License-MIT-green?style=for-the-badge)" alt="MIT License" />
-\</p>
+CareerForge is a full-stack web application for technical job discovery and application tracking. It combines multi-source search, configurable skill-based scoring, company research, application workflows, analytics, and resume tools in one workspace.
 
-\<p align="center">
-&#x20; \<a href="#overview">Overview\</a> •
-&#x20; \<a href="#key-capabilities">Key Capabilities\</a> •
-&#x20; \<a href="#architecture--data-flow">Architecture\</a> •
-&#x20; \<a href="#api-surface--data-model">API & Data Model\</a> •
-&#x20; \<a href="#tech-stack">Tech Stack\</a> •
-&#x20; \<a href="#getting-started">Getting Started\</a>
-\</p>
+The match score is a configurable heuristic to help prioritize review. It is not a hiring decision or a guarantee that a role is suitable. Check the original job posting for current details.
 
----
+## Contents
 
-## Overview
+- [What it does](#what-it-does)
+- [Search and data flow](#search-and-data-flow)
+- [API routes](#api-routes)
+- [Data model](#data-model)
+- [Technology](#technology)
+- [Getting started](#getting-started)
+- [Useful commands](#useful-commands)
+- [Project structure](#project-structure)
+- [Contributing](#contributing)
+- [License](#license)
 
-**CareerForge** is a full-stack SaaS application built with Next.js and TypeScript. It is designed to automate multi-source data ingestion, normalization, job matching, scoring, and application pipeline tracking through a centralized dashboard.
+## What it does
 
-Originally developed to streamline technical job discovery, CareerForge demonstrates practical **SaaS Implementation and Integration Engineering** concepts, including:
+### Multi-source job discovery
 
-- Integration with multiple external REST APIs.
-- Data ingestion, normalization, and deduplication.
-- Configurable, weighted rule-based scoring.
-- AI-assisted job discovery and enrichment.
-- Relational database management using Prisma ORM.
-- REST API development and integration.
-- Application lifecycle management through Kanban workflows.
-- Analytics, reporting, and workflow automation.
+The search workflow supports five strategies:
 
-The platform exposes 12 REST API endpoints supporting its frontend, data processing, and application management workflows.
+| Strategy | Purpose |
+| --- | --- |
+| Free job APIs | Query the Remotive, Jobicy, and Arbeitnow APIs |
+| AI web search | Discover listings through the configured web-search integration |
+| Career-page search | Read a selected company's career page and look for roles |
+| Company bulk search | Search several selected companies using configured skills and keywords |
+| Smart search | Try free job APIs, then use AI web search to expand the results |
 
----
+Results are mapped into the app's job structure, deduplicated, and saved to the local database for review.
 
-## Key Capabilities
+### Configurable job scoring
 
-### 1. Multi-Source Data Ingestion Engine
+The scoring engine compares job text with a profile's primary skills, secondary skills, and exclusion signals. It can also apply domain and work-pattern bonuses or penalties, including signals for managed file transfer, on-call work, cloud platforms, IT service management, and support work.
 
-CareerForge integrates multiple external data sources using five different ingestion strategies.
+Scores are clamped to a 0-100 range and include matching skills, missing skills, and reasons behind positive or negative signals. Treat the score as a prioritization aid and review the original description yourself.
 
-| Strategy            | Integration Pattern                                        | Processing |
-| ------------------- | ---------------------------------------------------------- | ---------- |
-| Free Job APIs       | REST API integration with Remotive, Jobicy, and Arbeitnow  | Fast       |
-| AI Web Search       | AI-assisted structured discovery using `z-ai-web-dev-sdk`  | Moderate   |
-| Career Page Scanner | Targeted scanning of company career pages                  | Batch      |
-| Bulk Company Scan   | Multi-company keyword and location-based searches          | Variable   |
-| Smart Mode          | Hybrid orchestration combining REST APIs and AI enrichment | Balanced   |
+### Application workflow
 
-**Core functionality:**
+Track opportunities through a Kanban-style pipeline:
 
-- Fetch job listings from multiple sources.
-- Normalize different API response structures.
-- Remove duplicate job records.
-- Enrich job descriptions with additional information.
-- Track scanning progress.
-- Store processed records in a centralized database.
+    Interested -> Applied -> Interview -> Offer -> Rejected
 
-### 2. Configurable Rule-Based and AI Scoring Engine
+The application workspace supports stage changes, priorities, recruiter or HR contacts, follow-up reminders, and activity history.
 
-The scoring engine evaluates job descriptions against a configured technical skill profile and generates a weighted match score.
+### Company research and analytics
 
-**Scoring dimensions:**
+CareerForge keeps company reference information such as career-page URLs, industry, locations, search keywords, and scan settings. Its dashboard and analytics views summarize job sources, score distribution, application progress, skill gaps, target companies, and salary data where available.
 
-| Dimension                 | Maximum / Adjustment |
-| ------------------------- | -------------------: |
-| Primary skills            |                  +60 |
-| Secondary skills          |                  +15 |
-| MFT domain experience     |                  +10 |
-| On-call operations        |                   +7 |
-| Cloud platforms           |                  +10 |
-| ServiceNow / ITIL         |                   +8 |
-| CI/CD pipelines           |                   +4 |
-| Support operations        |                   +6 |
-| Dev-heavy role penalty    |                  -30 |
-| Exclusion keyword penalty |                  -30 |
-
-The scoring engine produces a normalized **0–100 match score**.
-
-**Output includes:**
-
-- Overall job match score.
-- Matched technical skills.
-- Missing skills and experience gaps.
-- Positive and negative scoring signals.
-- Explanation of scoring decisions.
-- Actionable job recommendations.
-
-> The scoring model applies configured weights, bonuses, and penalties before normalizing the final score to the 0–100 range.
-
-### 3. Stateful Application Pipeline Orchestration
-
-CareerForge provides a Kanban-based application management system.
-
-**Application lifecycle:**
-
-`Interested → Applied → Interview → Offer → Rejected`
-
-**Features:**
-
-- Drag-and-drop application stage transitions.
-- Persistent application status updates.
-- HR and recruiter contact management.
-- Follow-up reminders.
-- High, Medium, and Low priority classification.
-- Application timeline tracking.
-- Immutable `ActivityLog` audit trail.
-
-### 4. Company Reference Database and Analytics
-
-The platform includes a pre-seeded reference database containing 100+ target companies.
-
-**Company information includes:**
-
-- Company name and career page URL.
-- Industry classification.
-- Company tier and priority.
-- Search keywords.
-- Preferred job locations.
-- Configurable scanning parameters.
-
-**Analytics dashboard:**
-
-Interactive visualizations powered by Recharts:
-
-- Jobs grouped by source.
-- Match score distribution.
-- Application pipeline statistics.
-- Skills gap analysis.
-- Top target companies.
-- Salary distribution and analytics.
-
-### 5. AI-Assisted Resume Builder
-
-The resume workspace helps tailor application documents to individual job opportunities.
-
-**Features:**
-
-- AI-assisted resume tailoring.
-- Job-specific cover letter generation.
-- Resume text parsing.
-- Resume content management.
-- Plain-text resume download.
-
----
-
-## Architecture & Data Flow
-
-### Ingestion and Orchestration Pipeline
-
-The ingestion engine follows a multi-stage processing workflow.
-
-```text
-                  USER SEARCH QUERY
-                         |
-                         v
-                 STRATEGY SELECTION
-                         |
-          +--------------+--------------+
-          |              |              |
-          v              v              v
-       REST APIs      AI SEARCH      WEB SCANNER
-          |              |              |
-          +--------------+--------------+
-                         |
-                         v
-                 RAW JOB RESULTS
-                         |
-                         v
-                  DATA NORMALIZATION
-                         |
-                         v
-                    DEDUPLICATION
-                         |
-                         v
-                  MATCH SCORING ENGINE
-                         |
-                         v
-                  SQLITE DATABASE
-                         |
-                         v
-                  DASHBOARD / UI
-                         |
-                         v
-                 APPLICATION PIPELINE
-```
-
-### Weighted Match Scoring Breakdown
-
-```text
-JOB DESCRIPTION
-      |
-      +-- Primary Skills Match          (60 pts max)
-      |
-      +-- Secondary Skills Match        (15 pts max)
-      |
-      +-- Bonus Signals
-      |     |
-      |     +-- MFT Domain              (+10 pts)
-      |     +-- On-call Rotation         (+7 pts)
-      |     +-- Cloud Platforms          (+10 pts)
-      |     +-- ServiceNow / ITIL        (+8 pts)
-      |     +-- CI/CD Pipelines          (+4 pts)
-      |     +-- Support Operations       (+6 pts)
-      |
-      +-- Negative Signals
-            |
-            +-- Dev-heavy Role          (-30 pts)
-            +-- Exclusion Keywords      (-30 pts)
-                         |
-                         v
-                  SCORE NORMALIZATION
-                         |
-                         v
-                 FINAL MATCH SCORE
-                      0–100
-```
-
----
-
-## API Surface & Data Model
-
-### REST API Endpoints
-
-API routes are implemented under `src/app/api/`.
-
-| Endpoint            | Responsibility                                                  |
-| ------------------- | --------------------------------------------------------------- |
-| `/api/dashboard`    | Aggregated pipeline metrics and recent activity                 |
-| `/api/analytics`    | Source distribution, score histograms, and skills-gap analytics |
-| `/api/jobs`         | Multi-strategy ingestion, filtering, deduplication, and scoring |
-| `/api/applications` | Application stages, priorities, and follow-up management        |
-| `/api/companies`    | Company reference database and scanning configuration           |
-| `/api/profile`      | User profile, skill weights, and exclusion rules                |
-| `/api/resume`       | Resume parsing and AI-assisted tailoring                        |
-| `/api/activities`   | Activity log and audit trail                                    |
-
-**Note:** The project currently documents 12 REST API endpoints across these API route groups.
-
-### Relational Database Schema
-
-Database schema is maintained in:
-
-`prisma/schema.prisma`
-
-The application uses seven primary relational models.
+### Resume workspace
 
-| Model         | Responsibility                                                         |
-| ------------- | ---------------------------------------------------------------------- |
-| `Profile`     | User skill profiles, scoring preferences, and compensation filters     |
-| `Company`     | Target companies, career URLs, and scanning configuration              |
-| `Job`         | Normalized job records from external APIs and scanners                 |
-| `JobMatch`    | Match scores, matched skills, missing skills, and scoring explanations |
-| `Application` | Application stages, recruiter contacts, priorities, and reminders      |
-| `SavedSearch` | Reusable, parameterized job search configurations                      |
-| `ActivityLog` | Timestamped user and system activity records                           |
+The resume area supports parsing resume text, tailoring content for a selected role, and preparing job-specific resume or cover-letter material. Review generated content before using it.
 
----
+## Search and data flow
 
-## Tech Stack
+    Search request
+        |
+        v
+    Select a search strategy
+        |
+        +--> Job APIs
+        +--> AI web search
+        +--> Company career pages
+        +--> Bulk company search
+        |
+        v
+    Normalize and deduplicate results
+        |
+        v
+    Apply profile-based scoring
+        |
+        v
+    Save records in SQLite
+        |
+        +--> Review jobs and analytics
+        +--> Track applications
+        +--> Work with resume content
 
-| Layer            | Technology              |
-| ---------------- | ----------------------- |
-| Framework        | Next.js 16 (App Router) |
-| Language         | TypeScript 5            |
-| Styling          | Tailwind CSS 4          |
-| UI Components    | shadcn/ui               |
-| Database         | SQLite                  |
-| ORM              | Prisma                  |
-| State Management | Zustand                 |
-| Server State     | TanStack Query          |
-| Charts           | Recharts                |
-| Icons            | Lucide React            |
-| Animations       | Framer Motion           |
-| AI Integration   | `z-ai-web-dev-sdk`      |
-| Package Manager  | Bun                     |
-| Version Control  | Git and GitHub          |
+Some discovery strategies depend on upstream APIs or the configured AI integration. Availability and source data can change.
 
----
+## API routes
 
-## Getting Started
+The repository currently contains 14 route-handler files under src/app/api. They are grouped by resource:
 
-Follow these steps to set up CareerForge locally.
+| Area | Routes |
+| --- | --- |
+| Dashboard and analytics | /api/dashboard, /api/analytics |
+| Jobs | /api/jobs, /api/jobs/[id], /api/jobs/search, /api/jobs/[id]/match |
+| Applications | /api/applications, /api/applications/[id] |
+| Companies | /api/companies, /api/companies/[id] |
+| Profile | /api/profile |
+| Resume | /api/resume/parse, /api/resume/tailor |
+| Activity | /api/activities |
 
-### Prerequisites
+See the corresponding files in src/app/api for supported methods and request fields.
 
-Make sure the following tools are installed:
+## Data model
 
-- [Bun](https://bun.sh/) (recommended) or Node.js 18+.
-- Git.
-- A code editor such as VS Code.
+The Prisma schema defines these primary models:
 
-### 1. Clone the Repository
+| Model | Purpose |
+| --- | --- |
+| Profile | Skills, preferences, and job-search settings |
+| Company | Company reference details and scan configuration |
+| Job | Normalized job records |
+| JobMatch | Scores, matching skills, gaps, and explanations |
+| Application | Application stage, priority, and follow-up information |
+| SavedSearch | Reusable search settings |
+| ActivityLog | Application and system activity records |
 
-```bash
-git clone https://github.com/alokgarg003/careerforge.git
+Schema: prisma/schema.prisma  
+Seed data: prisma/seed.ts
 
-cd careerforge
-```
+## Technology
 
-### 2. Install Dependencies
+| Layer | Technology |
+| --- | --- |
+| Web framework | Next.js 16 App Router |
+| Language and UI runtime | TypeScript 5, React 19 |
+| Styling and components | Tailwind CSS 4, Radix UI primitives |
+| Database and ORM | SQLite, Prisma 6 |
+| Client state | Zustand |
+| Server state | TanStack Query |
+| Charts | Recharts |
+| Motion and icons | Framer Motion, Lucide React |
+| AI integration | z-ai-web-dev-sdk |
+| Package manager | Bun |
 
-```bash
-bun install
-```
+## Getting started
 
-### 3. Configure Environment Variables
+### Requirements
 
-Create a local environment file:
+- Git
+- Bun
 
-```bash
-cp .env.example .env
-```
+### 1. Clone the repository
 
-Configure the database connection:
+    git clone https://github.com/alokgarg003/careerforge.git
+    cd careerforge
 
-```env
-DATABASE_URL="file:./db/custom.db"
-```
+### 2. Install dependencies
 
-### 4. Initialize the Database
+    bun install
 
-Create the database directory:
+### 3. Configure the local database
 
-```bash
-mkdir -p db
-```
+Copy .env.example to .env and make sure the local db directory exists.
 
-Push the Prisma schema to SQLite:
+PowerShell:
 
-```bash
-bun run db:push
-```
+    Copy-Item .env.example .env
+    New-Item -ItemType Directory -Force db
 
-### 5. Seed the Database
+macOS or Linux:
 
-Populate the database with initial reference data.
-
-```bash
-bunx prisma db seed
-```
-
-The seed script initializes the application with 100+ target companies and the configured user profile.
-
-### 6. Start the Development Server
-
-```bash
-bun run dev
-```
-
-Open the application:
-
-[**http://localhost:3000**](http://localhost:3000)
-
----
-
-## Environment Variables
-
-| Variable       | Description                     | Example               |
-| -------------- | ------------------------------- | --------------------- |
-| `DATABASE_URL` | SQLite database connection path | `file:./db/custom.db` |
-
-Additional environment variables may be required depending on the external AI and integration services configured in the project.
-
----
-
-## Useful Development Commands
-
-### Application Commands
-
-```bash
-# Start development server
-bun run dev
-
-# Run lint checks
-bun run lint
-
-# Build production application
-bun run build
-
-# Start production server
-bun run start
-```
-
-### Database Commands
-
-```bash
-# Push Prisma schema changes to database
-bun run db:push
-
-# Generate Prisma Client
-bun run db:generate
-
-# Run database migrations
-bun run db:migrate
-
-# Reset database
-bun run db:reset
-
-# Seed initial data
-bunx prisma db seed
-```
-
----
-
-## Project Structure
-
-```text
-careerforge/
-│
-├── prisma/
-│   ├── schema.prisma
-│   └── seed.ts
-│
-├── src/
-│   │
-│   ├── app/
-│   │   ├── api/
-│   │   │   ├── dashboard/
-│   │   │   ├── analytics/
-│   │   │   ├── jobs/
-│   │   │   ├── applications/
-│   │   │   ├── companies/
-│   │   │   ├── profile/
-│   │   │   ├── resume/
-│   │   │   └── activities/
-│   │   │
-│   │   ├── globals.css
-│   │   ├── layout.tsx
-│   │   └── page.tsx
-│   │
-│   ├── components/
-│   │   ├── analytics/
-│   │   ├── applications/
-│   │   ├── companies/
-│   │   ├── dashboard/
-│   │   ├── jobs/
-│   │   ├── resume/
-│   │   ├── settings/
-│   │   └── ui/
-│   │
-│   ├── hooks/
-│   │
-│   └── lib/
-│       ├── db.ts
-│       ├── match-engine.ts
-│       ├── types.ts
-│       └── utils.ts
-│
-├── .env.example
-├── package.json
-├── bun.lock
-├── README.md
-└── LICENSE
-```
-
-### Important Directories
-
-| Directory         | Purpose                                        |
-| ----------------- | ---------------------------------------------- |
-| `src/app/`        | Application pages and layouts                  |
-| `src/app/api/`    | Backend REST API route handlers                |
-| `src/components/` | Reusable frontend components                   |
-| `src/hooks/`      | Custom React hooks                             |
-| `src/lib/`        | Database clients, scoring logic, and utilities |
-| `prisma/`         | Database schema and seed configuration         |
-
----
+    cp .env.example .env
+    mkdir -p db
+
+The example configuration uses SQLite:
+
+    DATABASE_URL="file:./db/custom.db"
+
+Keep local credentials and personal data out of commits.
+
+### 4. Generate the Prisma client and prepare the database
+
+    bun run db:generate
+    bun run db:push
+    bunx prisma db seed
+
+### 5. Start the development server
+
+    bun run dev
+
+Open http://localhost:3000.
+
+## Useful commands
+
+| Command | Purpose |
+| --- | --- |
+| bun run dev | Start the development server |
+| bun run lint | Run ESLint |
+| bun run build | Build the application |
+| bun run start | Start the built application |
+| bun run db:generate | Generate Prisma Client |
+| bun run db:push | Apply the current Prisma schema to the local database |
+| bun run db:migrate | Create and apply a development migration |
+| bunx prisma db seed | Load the configured seed data |
+| bun run db:reset | Reset the local database; this removes its existing data |
+
+There is no test script currently defined in package.json.
+
+## Project structure
+
+    careerforge/
+    ├── prisma/
+    │   ├── schema.prisma
+    │   └── seed.ts
+    ├── public/
+    ├── src/
+    │   ├── app/
+    │   │   ├── api/
+    │   │   ├── globals.css
+    │   │   ├── layout.tsx
+    │   │   └── page.tsx
+    │   ├── components/
+    │   │   ├── analytics/
+    │   │   ├── applications/
+    │   │   ├── companies/
+    │   │   ├── dashboard/
+    │   │   ├── jobs/
+    │   │   ├── resume/
+    │   │   ├── settings/
+    │   │   └── ui/
+    │   ├── hooks/
+    │   └── lib/
+    ├── .env.example
+    ├── package.json
+    ├── bun.lock
+    └── LICENSE
 
 ## Contributing
 
-Contributions, improvements, and bug reports are welcome.
-
-Follow the standard GitHub contribution workflow.
-
-### 1. Fork the Repository
-
-Create your own fork of the repository.
-
-### 2. Create a Feature Branch
-
-```bash
-git checkout -b feature/amazing-feature
-```
-
-### 3. Make Your Changes
-
-Implement the feature or fix and test your changes locally.
-
-### 4. Commit Your Changes
-
-```bash
-git add .
-
-git commit -m "Add amazing feature"
-```
-
-### 5. Push Your Branch
-
-```bash
-git push origin feature/amazing-feature
-```
-
-### 6. Open a Pull Request
-
-Create a Pull Request against the main repository and provide a clear description of your changes.
-
-See `CONTRIBUTING.md` for additional contribution guidelines.
-
----
+See [CONTRIBUTING.md](CONTRIBUTING.md) for development and contribution guidance. For a change, describe what it does, include relevant verification, and open a pull request against main.
 
 ## License
 
-This project is licensed under the **MIT License**.
-
-See the [LICENSE](LICENSE) file for details.
-
----
-
-## Acknowledgments
-
-CareerForge uses the following technologies and services:
-
-- [Next.js](https://nextjs.org/) — Full-stack application framework.
-- [TypeScript](https://www.typescriptlang.org/) — Static type checking.
-- [shadcn/ui](https://ui.shadcn.com/) — UI component library.
-- [Prisma](https://www.prisma.io/) — Database ORM.
-- [Bun](https://bun.sh/) — JavaScript runtime and package manager.
-- [z-ai-web-dev-sdk](https://www.npmjs.com/package/z-ai-web-dev-sdk) — AI-assisted web discovery.
-- [Remotive](https://remotive.com/) — Remote job listings.
-- [Jobicy](https://jobicy.com/) — Job listing data.
-- [Arbeitnow](https://arbeitnow.com/) — Job listing data.
-
----
-
-\<p align="center">   \*\*Built by [Alok Garg]\([https://github.com/alokgarg003)\*\*](https://github.com/alokgarg003\)**) \</p>
-
-\<p align="center">   API Integrations · SaaS Automation · Technical Solutions Engineering \</p>
+CareerForge is licensed under the MIT License. See [LICENSE](LICENSE).
